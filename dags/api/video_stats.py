@@ -1,16 +1,27 @@
 import json
-import os
 from datetime import date
 
-from dotenv import load_dotenv
-import requests
-load_dotenv(dotenv_path='.env')
+from airflow.models import Variable
+from airflow.decorators import task
+# from airflow.decorators import task
 
-API_KEY = os.getenv("API_KEY")
-CHANNEL_HANDLE="MrBeast"
+import requests
+
+# import os
+# from dotenv import load_dotenv
+# load_dotenv(dotenv_path='../../.env')
+# API_KEY = os.getenv("API_KEY")
+# CHANNEL_HANDLE=os.getenv("CHANNEL_HANDLE")
+#---->  now we are getting variables through airflow config
+
+API_KEY = Variable.get("API_KEY")
+CHANNEL_HANDLE= Variable.get("CHANNEL_HANDLE")
+
+
 MAX_RESULTS=50
 
-def get_playlist():
+@task
+def get_playlist_id():
 
     try:
         url = f"https://youtube.googleapis.com/youtube/v3/channels?part=contentDetails&maxResults=1&forHandle={CHANNEL_HANDLE}&key={API_KEY}"
@@ -26,8 +37,10 @@ def get_playlist():
     except requests.exceptions.RequestException as e:
         raise e
 
+@task
 def get_video_ids(playlist_id):
     base_url=f"https://youtube.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults={MAX_RESULTS}&playlistId={playlist_id}&key={API_KEY}"
+    print(base_url)
     video_ids=[]
     page_token=None
     try:
@@ -54,6 +67,7 @@ def get_video_ids(playlist_id):
     except requests.exceptions.RequestException as e:
         raise e
 
+@task
 def get_video_data(video_ids):
     extracted_data=[]
 
@@ -91,17 +105,16 @@ def get_video_data(video_ids):
     except Exception as e:
         raise e
 
+@task
 def save_to_json(extracted_data):
     file_path=f"./data/yt_data_{date.today()}.json"
 
     with open(file_path,"w",encoding='utf-8') as fp:
         json.dump(extracted_data,fp,ensure_ascii=False,indent=4)
 
-
-
-def get_playlist_id():
-    pl_id=get_playlist()
-    video_ids=get_video_ids(pl_id)
-    video_data=get_video_data(video_ids)
+if __name__ == '__main__':
+    pl_id = get_playlist_id()
+    video_ids = get_video_ids(pl_id)
+    video_data = get_video_data(video_ids)
 
     save_to_json(video_data)
