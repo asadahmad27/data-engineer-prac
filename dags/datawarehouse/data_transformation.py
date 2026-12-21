@@ -1,5 +1,7 @@
 from datetime import timedelta,datetime
+import logging
 
+logger = logging.getLogger(__name__)
 
 def parse_duration(duration_str):
     duration_str =duration_str.replace("P","").replace("T","")
@@ -19,7 +21,10 @@ def parse_duration(duration_str):
 
 def transform_data(row):
 
+    logger.info(row)
     duration_td=parse_duration(row['Duration'])
+    row['Video_Type']='Normal'
     row['Duration'] = (datetime.min + duration_td).time()
-    row['Video_Type']= "shorts" if duration_td.total_seconds() <= 60 else "Normal"
+    if duration_td.total_seconds() <= 60:
+        row['Video_Type'] = "Short"
     return row

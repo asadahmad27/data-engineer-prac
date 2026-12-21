@@ -4,3 +4,5 @@ idna==3.21
 python-dotenv==1.2.4
 requests==2.34.2
 urllib3==2.8.0
+soda-core-postgres==3.3.14
+pytest==8.3.2

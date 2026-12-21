@@ -4,8 +4,8 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-def load_path():
-    file_path= f"./../../data/yt_data_{date.today()}.json"
+def load_data():
+    file_path= f"/opt/airflow/data/yt_data_{date.today()}.json"
 
     try:
         logger.info(f"Loading data from {file_path}, yt_data_{date.today()}")
