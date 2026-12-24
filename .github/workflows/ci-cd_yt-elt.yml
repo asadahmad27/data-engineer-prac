@@ -90,7 +90,7 @@ jobs:
         run: |
           DAG_NAMES=("produce_json" "update_db" "data_quality")
           for DAG in "${DAG_NAMES[@]}"; do
-            docker exec -it airflow-worker sh -c "airflow dags test $DAG"
+            docker exec airflow-worker sh -c "airflow dags test $DAG"
           done
 
       - name: tear down docker compose
