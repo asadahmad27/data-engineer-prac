@@ -112,6 +112,7 @@ def save_to_json(extracted_data):
     with open(file_path,"w",encoding='utf-8') as fp:
         json.dump(extracted_data,fp,ensure_ascii=False,indent=4)
 
+
 if __name__ == '__main__':
     pl_id = get_playlist_id()
     video_ids = get_video_ids(pl_id)
