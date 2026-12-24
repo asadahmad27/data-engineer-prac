@@ -44,8 +44,6 @@ with DAG(
         trigger_dag_id='update_db',
     )
 
-    json_task >> trigger_update_db
-
     #define dependencies
     playlist_id >> video_ids >> extracted_data >> json_task >> trigger_update_db
 # 2 Update db
