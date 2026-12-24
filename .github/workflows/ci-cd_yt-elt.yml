@@ -94,6 +94,6 @@ jobs:
           done
 
       - name: tear down docker compose
-        if: steps.changed-files-test.outputs.any_changed == 'true' || github.event_name = 'workflow_dispatch'
+        if: steps.changed-files-test.outputs.any_changed == 'true' || github.event_name == 'workflow_dispatch'
         run: docker compose down
 
