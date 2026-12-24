@@ -45,8 +45,7 @@ with DAG(
     )
 
     #define dependencies
-    # playlist_id >> video_ids >> extracted_data >> save_to_json
-
+    playlist_id >> video_ids >> extracted_data >> save_to_json >> trigger_update_db
 # 2 Update db
 with DAG(
     dag_id='update_db',
@@ -65,7 +64,7 @@ with DAG(
         trigger_dag_id='data_quality',
     )
     #define dependencies
-    # update_staging >> update_core >> trigger_update_db
+    update_staging >> update_core >> trigger_data_quality
 
 # 3 Data Quality
 with DAG(
