@@ -37,15 +37,17 @@ with DAG(
     playlist_id=get_playlist_id()
     video_ids=get_video_ids(playlist_id)
     extracted_data=get_video_data(video_ids)
-    save_to_json(extracted_data)
+    json_task = save_to_json(extracted_data)
 
-    trigger_update_db=TriggerDagRunOperator(
+    trigger_update_db = TriggerDagRunOperator(
         task_id='trigger_update_db',
         trigger_dag_id='update_db',
     )
 
+    json_task >> trigger_update_db
+
     #define dependencies
-    playlist_id >> video_ids >> extracted_data >> save_to_json >> trigger_update_db
+    playlist_id >> video_ids >> extracted_data >> json_task >> trigger_update_db
 # 2 Update db
 with DAG(
     dag_id='update_db',
